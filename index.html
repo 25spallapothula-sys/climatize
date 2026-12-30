@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Climatize</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f6f1ec;--ink:#2a2320;--accent:#b4553d;--on:#fff;--card:#fffdfb;--line:rgba(0,0,0,.14);--muted:rgba(42,35,32,.68);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-brand]):not([data-theme="light"]){--bg:#1d1917;--ink:#f3ebe6;--card:#272220;--line:rgba(255,255,255,.18);--muted:rgba(243,235,230,.7);--accent:#e08a70}}
+:root[data-theme="dark"]:not([data-brand]){--bg:#1d1917;--ink:#f3ebe6;--card:#272220;--line:rgba(255,255,255,.18);--muted:rgba(243,235,230,.7);--accent:#e08a70}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;transition:background .5s,color .5s}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(2rem,5vw,3.2rem)}
+.app{display:grid;grid-template-columns:210px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--line);padding:24px 16px;position:sticky;top:58px;align-self:start;height:calc(100vh - 58px);overflow:auto}
+aside h3{font-size:1.05rem}
+aside p{font-size:.85rem;color:var(--muted);margin:0 0 14px}
+.brand{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid transparent;color:inherit;font:inherit;padding:10px;border-radius:10px;cursor:pointer}
+.brand:hover{border-color:var(--line)}
+.brand[aria-pressed=true]{border-color:var(--accent);background:var(--card)}
+.dot{width:18px;height:18px;border-radius:50%;flex:none;border:1px solid var(--line)}
+main{padding:32px clamp(16px,4vw,56px);max-width:860px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:0 0 20px}
+button.btn{background:var(--accent);color:var(--on);border:0;border-radius:999px;padding:12px 22px;font:600 1rem Figtree,sans-serif;cursor:pointer}
+button.opt{display:block;width:100%;text-align:left;background:transparent;color:inherit;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 10px;font:inherit;cursor:pointer}
+button.opt:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.bar{height:6px;background:var(--line);border-radius:9px;margin-bottom:18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.tags span{display:inline-block;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:3px 12px;margin:0 6px 6px 0;font-size:.9rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+ol,ul{padding-left:1.2em;margin:.3em 0}
+li{margin-bottom:.6em}
+li small{display:block;color:var(--muted)}
+.pick{color:var(--accent);font-weight:600}
+select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 8px 8px 0}
+label{display:inline-block;font-size:.85rem;color:var(--muted)}
+.note{font-size:.85rem;color:var(--muted)}
+.hidden{display:none}.search{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 8px}.search:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (max-width:760px){.app{grid-template-columns:1fr}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line);padding:14px}
+.brands{display:flex;overflow-x:auto;gap:6px}.brand{width:auto;white-space:nowrap}.cols{grid-template-columns:1fr}aside p{display:none}}
+#acct{margin:0 0 14px}.tabs{display:flex;gap:8px;margin:0;flex-wrap:wrap}.tabs button:disabled{opacity:.45;cursor:not-allowed}.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:10px clamp(16px,4vw,32px);background:var(--bg);border-bottom:1px solid var(--line);min-height:58px;transition:background .5s}.top strong{font:700 1.2rem Fraunces,Georgia,serif}body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}.tabs button{background:none;color:inherit;border:1px solid var(--line);border-radius:999px;padding:9px 18px;font:600 .95rem Figtree,sans-serif;cursor:pointer}.tabs button[aria-current=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}.gate h2{margin-bottom:.3em}.gate a.btn{display:inline-block;text-decoration:none;margin:0 10px 8px 0}button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:11px 20px;font:600 1rem Figtree,sans-serif;cursor:pointer}
+.meter{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);margin:2px 0 8px}.meter .track{flex:1;height:8px;border-radius:9px;background:var(--line);position:relative}.meter .track i{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%);border:2px solid var(--card)}.card h4{font:600 1.1rem Fraunces,Georgia,serif;margin:16px 0 2px}button.opt.other{border-style:dashed}.oth{margin:0 0 10px}.oth label{display:block;margin-top:8px}.oth textarea,.oth select{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:4px 0 10px}.oth textarea{resize:vertical}.rec strong{color:var(--accent)}.auth-slot{margin-left:auto;display:flex;align-items:center;gap:12px}.who{color:var(--muted);font-size:.9rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.signout,.authlink{font:600 .95rem Figtree,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer;text-decoration:none}.signout:hover,.authlink:hover{border-color:var(--accent)}[hidden]{display:none!important}
+.wxform{display:flex;gap:8px;margin:0 0 10px}.wxform .search{margin:0;flex:1;min-width:0}
+#wx-status{min-height:1.4em;margin:0 0 8px}#wx-status.err{color:#b3261e}
+.wxbox{text-align:center;border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 10px}
+#wx-icon{font-size:3rem;line-height:1}.wxplace{margin:6px 0 0;font-weight:600}
+#wx-temp{font-size:3.4rem;font-weight:700;line-height:1.1}#wx-cond{font-size:1.15rem;margin:2px 0 14px}
+.wxdl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}.wxdl div{border:1px solid var(--line);border-radius:12px;padding:8px}
+.wxdl dt{color:var(--muted);font-size:.82rem}.wxdl dd{margin:0;font-size:1.15rem;font-weight:600}
+.wxlink a{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.drop,.flake{animation:none}}
+/* login panel (inside index.html) */
+#lg-open,.signout{font:inherit;cursor:pointer}
+#lg{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.55);overflow:auto}
+#lg[hidden],#lg [hidden]{display:none!important}
+#lg .lg-card{position:relative;width:100%;max-width:420px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:28px 26px 24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#lg .lg-x{position:absolute;right:10px;top:10px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:1.4rem;line-height:1;cursor:pointer}
+#lg .lg-x:hover{color:var(--accent)}
+#lg h2{font-family:Fraunces,Georgia,serif;font-size:1.7rem;line-height:1.15;margin:0 0 .35em}
+#lg .lg-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;margin:0 0 20px;background:var(--card)}
+#lg .lg-seg button{border:0;background:transparent;color:var(--ink);font:600 .95rem inherit;font-family:inherit;padding:9px 12px;border-radius:999px;cursor:pointer}
+#lg .lg-seg button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+#lg .lg-sub{color:var(--muted);margin:0 0 16px}
+#lg .lg-alert{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:.92rem;background:var(--card)}
+#lg .lg-alert.err{border-color:#b3261e;color:#b3261e}
+#lg .lg-alert.ok{border-color:#1f7a3d;color:#1f7a3d}
+@media (prefers-color-scheme:dark){#lg .lg-alert.err{border-color:#ff8a80;color:#ff8a80}#lg .lg-alert.ok{border-color:#7bd88f;color:#7bd88f}}
+#lg .lg-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 1rem inherit;font-family:inherit;cursor:pointer}
+#lg .lg-g:hover{border-color:var(--accent)}
+#lg .lg-g svg{width:20px;height:20px}
+#lg .lg-or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.85rem;margin:16px 0}
+#lg .lg-or::before,#lg .lg-or::after{content:"";flex:1;height:1px;background:var(--line)}
+#lg .lg-field{margin:0 0 12px}
+#lg .lg-field label{display:block;font-weight:600;font-size:.9rem;margin:0 0 6px}
+#lg .lg-inp{position:relative}
+#lg .lg-field input{width:100%;height:46px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+#lg .lg-field input[aria-invalid=true]{border-color:#b3261e}
+#lg .lg-inp.pw input{padding-right:64px}
+#lg .lg-pwt{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent);font:600 .85rem inherit;font-family:inherit;cursor:pointer;padding:8px}
+#lg .lg-err{color:#b3261e;font-size:.85rem;min-height:1.2em;margin:4px 0 0}
+@media (prefers-color-scheme:dark){#lg .lg-err{color:#ff8a80}}
+#lg .lg-forgot{display:flex;justify-content:flex-end;margin:-2px 0 12px;font-size:.9rem}
+#lg .lg-go{display:block;width:100%;height:48px;border:0;border-radius:12px;background:var(--accent);color:var(--on);font:600 1rem inherit;font-family:inherit;cursor:pointer}
+#lg .lg-go:disabled,#lg .lg-g:disabled{opacity:.6;cursor:wait}
+#lg .lg-ghost{width:100%;height:48px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:600 1rem inherit;font-family:inherit;cursor:pointer}
+#lg .lg-sw{text-align:center;color:var(--muted);margin:18px 0 0;font-size:.95rem}
+#lg a{color:var(--accent)}
+#lg :is(a,button,input):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="top"><strong>Climatize</strong><nav class="tabs" aria-label="Pages"><button id="tab-type" onclick="go('type')" disabled title="Take the quiz first">Skin type &amp; routine</button><button id="tab-wx" onclick="go('weather')" disabled title="Take the quiz first">Weather &amp; routine</button></nav><div id="auth-slot" class="auth-slot"><button type="button" id="lg-open" class="authlink" style="background:var(--accent);color:var(--on);border-color:var(--accent)">Log in</button></div></header>
+<div class="app">
+<aside>
+  <h3>Brands</h3>
+  <p>Tap a brand to see the site in its colors and get its picks.</p>
+  <input id="bq" class="search" type="search" placeholder="Search brands…" aria-label="Search brands" oninput="drawBrands()" autocomplete="off">
+  <p id="bcount" class="note" aria-live="polite"></p>
+  <div class="brands" id="brands"></div>
+</aside>
+<main>
+  <h1>What’s your skin type?</h1>
+  <p class="note" style="margin-top:-6px">About 30 questions find your exact skin type: a four-letter code, how strongly you lean each way, your concerns, and a routine that adapts to today’s weather. It takes about 3 minutes.</p>
+  <div id="acct" class="note">Loading your account…</div>
+  <section id="quiz" class="card hidden"></section>
+  <section id="result" class="hidden"></section>
+</main>
+</div>
+<script>
+var BRANDS=[
+{n:"Default",bg:"#f6f1ec",ink:"#2a2320",ac:"#b4553d",on:"#fff"},
+{n:"CeraVe",bg:"#e9f2fb",ink:"#06284a",ac:"#0b5cab",on:"#fff",c:["Foaming Facial Cleanser","Hydrating Facial Cleanser"],m:["PM Facial Moisturizing Lotion","Moisturizing Cream"],s:"AM Facial Moisturizing Lotion SPF 30"},
+{n:"The Ordinary",bg:"#f1eeea",ink:"#141414",ac:"#1c1c1c",on:"#fff",c:["Squalane Cleanser","Squalane Cleanser"],m:["Natural Moisturizing Factors + HA","Natural Moisturizing Factors + HA"],s:"Mineral UV Filters SPF 30"},
+{n:"La Roche-Posay",bg:"#e6f5fc",ink:"#00334f",ac:"#0079b8",on:"#fff",c:["Effaclar Purifying Foaming Gel","Toleriane Hydrating Gentle Cleanser"],m:["Effaclar Mat","Toleriane Double Repair Moisturizer"],s:"Anthelios Melt-in-Milk SPF 60"},
+{n:"Neutrogena",bg:"#fff3e2",ink:"#4a2800",ac:"#e6740f",on:"#fff",c:["Oil-Free Acne Wash","Hydro Boost Hydrating Cleanser"],m:["Hydro Boost Water Gel","Hydro Boost Water Gel"],s:"Ultra Sheer Dry-Touch SPF 55"},
+{n:"Supergoop",bg:"#fff7d1",ink:"#1b2a4a",ac:"#f2b705",on:"#1b2a4a",s:"Unseen Sunscreen SPF 40"},
+{n:"Drunk Elephant",bg:"#fdeef2",ink:"#3a1d27",ac:"#d96a8c",on:"#fff",m:["Lala Retro Whipped Cream","Lala Retro Whipped Cream"],s:"Umbra Sheer Physical Daily Defense SPF 30"},
+{n:"Cetaphil",bg:"#e8f3fb",ink:"#0a2f4d",ac:"#0072bc",on:"#fff",c:"Gentle Skin Cleanser"},
+{n:"Aveeno",bg:"#fdf6dc",ink:"#3d3000",ac:"#c99700",on:"#fff",m:"Calm + Restore Oat Gel Moisturizer"},
+{n:"Clinique",bg:"#e8f4ee",ink:"#0f3a2a",ac:"#1f7a57",on:"#fff",m:"Dramatically Different Moisturizing Lotion+"},
+{n:"Olay",bg:"#fdecef",ink:"#4a1020",ac:"#d6336c",on:"#fff"},
+{n:"EltaMD",bg:"#e6f3f6",ink:"#0b3340",ac:"#0e7c95",on:"#fff",s:"UV Clear Broad-Spectrum SPF 46"},
+{n:"Paula’s Choice",bg:"#efefef",ink:"#111",ac:"#2a6f6b",on:"#fff"},
+{n:"Kiehl’s",bg:"#e9eff2",ink:"#0d2a38",ac:"#1d4e66",on:"#fff",m:"Ultra Facial Cream"},
+{n:"Glow Recipe",bg:"#fff0f3",ink:"#4a1626",ac:"#ef5c80",on:"#fff"},
+{n:"Beauty of Joseon",bg:"#f8f0e4",ink:"#3a2a18",ac:"#9a6b3c",on:"#fff",s:"Relief Sun: Rice + Probiotics SPF50+"},
+{n:"COSRX",bg:"#eaf5ee",ink:"#12301f",ac:"#2f8f5b",on:"#fff",c:"Low pH Good Morning Gel Cleanser",m:"Advanced Snail 92 All in One Cream"},
+{n:"Innisfree",bg:"#e8f5ea",ink:"#123320",ac:"#2e9348",on:"#fff"},
+{n:"Vanicream",bg:"#e9f0fa",ink:"#0d2a52",ac:"#2468b3",on:"#fff",c:"Gentle Facial Cleanser",m:"Daily Facial Moisturizer"},
+{n:"First Aid Beauty",bg:"#fdeef6",ink:"#4a1235",ac:"#d63c97",on:"#fff"},
+{n:"Tatcha",bg:"#fdeeee",ink:"#4a1418",ac:"#c4343f",on:"#fff"}
+];
+var XB="Garnier|#3a9d23;L’Oréal Paris|#b8892b;Nivea|#003f8a;Dove|#1b75bb;Eucerin|#00468b;Aquaphor|#005eb8;Burt’s Bees|#e5a800;Simple|#2aa0d8;Pond’s|#0b4ea2;Vaseline|#1a5fb4;Jergens|#d4881c;Differin|#6a3fa0;Bioré|#00a3a0;Pacifica|#2f9e8f;Hada Labo|#2a7fc1;Banana Boat|#f5c400;Coppertone|#f28c1a;Sun Bum|#f6a800;Hawaiian Tropic|#f47b20;Blue Lizard|#005ba8;Australian Gold|#f9a11b;Shiseido|#c8102e;SK-II|#d8202f;Avène|#0089cf;Bioderma|#e5007e;Vichy|#00684a;Dermalogica|#2b2b2b;SkinCeuticals|#1f3a5f;Obagi|#d6232a;PCA Skin|#2b6cb0;Murad|#e04e39;Peter Thomas Roth|#00798c;Dr. Dennis Gross|#c08a4a;Dr. Barbara Sturm|#222;Sunday Riley|#2a2a2a;Elizabeth Arden|#b3202f;Estée Lauder|#0a2a5e;Lancôme|#a62d4a;Clarins|#d52b1e;La Mer|#0e2a47;Sisley|#6b4a2a;Chanel|#111;Dior|#1a1a1a;Guerlain|#b08a3e;Origins|#3d7f3a;Fresh|#e0869a;Tata Harper|#4a6b4a;Herbivore|#6aa0a0;Farmacy|#4f8a3a;Youth to the People|#2a6b4e;Summer Fridays|#e89a80;Laneige|#5a9fd4;Sulwhasoo|#8a1c2c;The History of Whoo|#b8923a;Dr. Jart+|#1b8c8c;Missha|#c8102e;Etude|#e8527a;Tony Moly|#e85b8a;Banila Co|#e91e8c;Skinfood|#6aa84f;The Face Shop|#1a5fb4;Nature Republic|#2e9e57;Holika Holika|#e75480;Mediheal|#1b9ac4;Anua|#2d8f5d;Round Lab|#3a7bd5;Torriden|#2a8bd0;Isntree|#4caf50;Skin1004|#2e8b57;Numbuzin|#d94f70;Medicube|#0a84c1;Dr. Althea|#2a6f4e;Neogen|#c8902f;Klairs|#4fa6bb;Purito|#2e9b6e;Some By Mi|#b4423a;Benton|#5aa469;Mixsoon|#e0903d;Axis-Y|#5f8f3f;Haruharu Wonder|#9a6f4f;Abib|#c75a35;Goodal|#e8a63a;I’m From|#b07d4a;Pyunkang Yul|#6b7a8f;Rovectin|#4a9a6a;Illiyoon|#3a8fd0;Aestura|#2f6fb0;Dr.G|#2d7fa8;Dr. Ceuracle|#4a8f6a;Dr. Oracle|#2a4a8a;Fancl|#2a7a4a;DHC|#1a6b3a;Canmake|#e75a8a;Sioris|#6a8f5a;Skin&Lab|#3a8aa0;Ma:nyo|#2a6a5a;AHC|#1a5fa0;Papa Recipe|#d4a030;Peripera|#e84a6a;Primera|#7a8f3a;Jumiso|#3a9a7a;Ciracle|#4a8ac0;Mary&May|#6a9a5a;Heimish|#4a9a8a;Be the Skin|#5a8a6a;Dermafirm|#2a6a9a;Bringgreen|#3a8a5a;By Wishtrend|#e07a2a;Nacific|#3a8a5a;Tirtir|#c8302a;Skin79|#e0509a;The Inkey List|#3a3a3a;Naturium|#2b8f7a;Good Molecules|#e8a38a;Byoma|#3a7ab8;Typology|#d8a840;Versed|#e8a0a0;Kinship|#e86a8a;Topicals|#8a5a3c;Hero Cosmetics|#f2b630;Peach & Lily|#f08a9a;Cocokind|#e0a030;Mario Badescu|#e87aa0;Acure|#4a8f3a;Alba Botanica|#6aa84f;Juice Beauty|#e07a3a;Weleda|#5a8f3a;Dr. Hauschka|#5a7f3a;Aveda|#2a5f3a;Ilia|#2a2a2a;RMS Beauty|#a0785a;Beautycounter|#6a8f7a;Honest Beauty|#4a9a9a;Thayers|#7a4a8a;Mad Hippie|#4a8f5a;Pai|#e08a5a;Biologique Recherche|#1f4f7f;Environ|#2a6f5f;Image Skincare|#2a7ab8;Revision Skincare|#2a5a8f;Alastin|#2a4a7a;iS Clinical|#1f3f6f;Skinbetter Science|#2a7a8f;Nuxe|#5a9a8a;Caudalie|#3a7a5a;Uriage|#0098d4;Ducray|#2a7a5a;Klorane|#4aa060;Filorga|#2a5a9a;Embryolisse|#d85a8a;Payot|#e88aa0;Darphin|#b88a9a;Lierac|#2a8f6a;La Prairie|#222;Omorovicza|#2a6a8a;Augustinus Bader|#1a2a4a;111Skin|#222;Medik8|#b8903a;Zelens|#3a5a4a;Elemis|#2a3a5a;Rodial|#e0609a;Liz Earle|#2a7a6a;Neal’s Yard Remedies|#2a4a8a;The Body Shop|#1f6f3a;Lush|#2a2a2a;NIOD|#2a2a2a;Stratia|#d86a8a;Dr. Brandt|#2a6aa8;Perricone MD|#8a1f3a;Philosophy|#2a8ad0;Ole Henriksen|#e8a010;Glossier|#e890a0;Rare Beauty|#e87a8a;Fenty Skin|#e8a060;Kylie Skin|#e0a0a0;Rhode|#c8a890;Saie|#e8a070;Merit|#2a2a2a;Bubble|#f06aa0;Starface|#f5c518;Zitsticka|#f06a8a;Curology|#2a8a8a;Proactiv|#0a6fb8;Clean & Clear|#00a0d8;Stridex|#2a8ad0;Noxzema|#2a7ac0;St. Ives|#e86a2a;RoC|#2a5a9a;No7|#0a5a9a;Boots|#003a7a;Ren Clean Skincare|#2a8a6a;Aesop|#7a6a2a;Malin+Goetz|#3a3a3a;Dr. Bronner’s|#2a6a3a;Eve Lom|#2a2a2a;Dr. Loretta|#2a6a8a;Biossance|#4a8a5a;Tula|#e87a9a;Ursa Major|#2a4a3a;Krave Beauty|#e890a0;Dieux|#3a3a5a;Eminence Organic|#5a8f3a;Juara|#a8503a;Sukin|#4a8f4a;Jurlique|#2a7a4a;Kora Organics|#2a2a2a;Ultra Violette|#f06a4a;Bondi Sands|#f0a020;Cancer Council|#f5821f;Invisible Zinc|#2a6ab0;Dr. Dray|#2a7a8a;Dr. Lara Devgan|#c8a04a;Dr. Sam Bunting|#2a6a8a;Cosmedix|#2a5a8a;Dr. Sebagh|#2a3a5a;Cle de Peau Beauté|#222;Sol de Janeiro|#f0a020;Bio-Oil|#c8302a;Palmer’s|#d8a020;Sebamed|#2a8a5a;Lubriderm|#2a6aa8;Gold Bond|#d8b020;Dr. Teal’s|#4a8aa0;Native|#8ab0a0;Necessaire|#c8b090;Bakel|#2a6a8a;Charlotte Tilbury|#c8707a;Bobbi Brown|#222;Laura Mercier|#222;Benefit|#e84a8a;e.l.f. Skin|#e03a8a;Revolution Skincare|#2a2a2a;Good Light|#e8a060;Pixi|#e87aa0;Boscia|#4a8f6a";
+(function(){var have={};BRANDS.forEach(function(b){have[b.n.toLowerCase().replace(/[^a-z0-9]/g,"")]=1});
+ function lum(h){var n=parseInt(h.length==4?h.replace(/#(.)(.)(.)/,"#$1$1$2$2$3$3"):h,16);var r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;return .2126*r+.7152*g+.0722*b}
+ XB.split(";").map(function(t){var a=t.split("|");return {n:a[0],ac:a[1]}}).sort(function(a,b){return a.n.localeCompare(b.n)}).forEach(function(x){
+  var k=x.n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");if(!k||have[k])return;have[k]=1;
+  BRANDS.push({n:x.n,bg:"color-mix(in srgb,"+x.ac+" 10%,#fff)",ink:"color-mix(in srgb,"+x.ac+" 22%,#000)",ac:x.ac,on:lum(x.ac)>.62?"#1b1b1b":"#fff"})})})();
+var CUR=BRANDS.length;
+var QS=[
+["ot","By midday, your forehead and nose look…",["Very shiny, I need to blot","Noticeably shiny","A slight sheen","Matte, no shine at all"]],
+["ot","The pores on your nose and forehead look…",["Large and clearly visible","Visible up close","Small","Barely visible"]],
+["ot","Blackheads or clogged pores on your nose and chin…",["Constantly","Often","Occasionally","Almost never"]],
+["oc","By midday, your cheeks feel…",["Oily or shiny","Slightly oily","Comfortable and balanced","Tight, rough or dry"]],
+["oc","After washing and applying nothing, your cheeks feel…",["Clean, and oily again within an hour","Fine for a couple of hours","Slightly tight within 30 minutes","Very tight or itchy right away"]],
+["oc","Do your cheeks flake or look rough, especially in cold or dry weather?",["Never","Rarely","Sometimes","Often, even in mild weather"]],
+["og","How often do you feel the need to moisturize?",["Rarely, creams feel heavy or greasy","Only in dry weather","Daily, a light lotion is enough","Several times a day, I need a rich cream"]],
+["og","By afternoon, makeup or sunscreen on your skin…",["Slides off or looks greasy","Fades in the T-zone only","Stays put","Looks patchy or clings to dry spots"]],
+["s","When you try a new skincare product, your skin…",["Usually reacts with redness, stinging or itching","Sometimes reacts","Rarely reacts","Never reacts"]],
+["s","Fragranced products (lotions, cleansers) make your skin…",["Irritated almost every time","Occasionally irritated","Rarely bothered","No reaction"]],
+["s","A hot shower, wind or cold air leaves your face…",["Red and blotchy for a while","Slightly flushed","Barely changed","Unchanged"]],
+["s","Strong products like exfoliating acids, retinol or scrubs (if you haven’t tried them, think of harsh cleansers) caused…",["Burning or redness, even at low strength","Irritation if I used them too often","Mild dryness at first, then fine","No problems at all"]],
+["s","Do you get itching, burning or tingling for no clear reason?",["Often","Sometimes","Rarely","Never"]],
+["s","Do you blush or flush easily (emotion, exercise, spicy food, alcohol)?",["Very easily, and it lasts","Easily","A little","Hardly ever"]],
+["p","After a pimple or scratch heals, the mark it leaves…",["Lasts for months","Lasts several weeks","Fades in a few weeks","Fades quickly or never appears"]],
+["p","Your skin tone across your face is…",["Very uneven, with dark patches","Somewhat uneven","Mostly even","Even"]],
+["p","In the sun, you develop freckles or dark spots…",["Easily, and they stay","Some, and they fade slowly","A few","Rarely or never"]],
+["p","Do you have darker patches on your cheeks, forehead or upper lip?",["Yes, clear patches","Faint patches","One or two small spots","No"]],
+["p","The dark spots or marks on your face right now are…",["Many, and they bother me","Several","A few small ones","None to speak of"]],
+["p","Do razor bumps, rubbing or rashes leave a dark mark afterward?",["Almost always","Often","Sometimes","Rarely"]],
+["w","Looking at your face at rest, you see lines…",["Clear lines on forehead, eyes and mouth","Fine lines in a couple of places","Barely any","None"]],
+["w","When you smile or raise your brows, the lines…",["Stay visible afterward","Take a moment to fade","Fade right away","Don’t really form"]],
+["w","Pinch the skin on the back of your hand and let go. It bounces back…",["Slowly, after a second or more","A little slowly","Quickly","Instantly"]],
+["w","Over the years, how much sun have you had without sunscreen?",["A lot (outdoor work, tanning)","Quite a bit","Some","Very little"]],
+["w","Smoking, heavy pollution, poor sleep or high stress apply to you…",["Several of these, regularly","One or two","Occasionally","Not really"]],
+["w","Do your parents or close relatives have deep wrinkles early (before about 40)?",["Yes, both sides","One side","Not that I know of","No"]],
+["ka","How often do you get breakouts?",["Never","Occasionally","Monthly or in hormonal flares","Constantly"]],
+["kr","How much redness do you see on your cheeks, nose or chin?",["None","Mild","Moderate","Strong, or visible veins"]],
+["kt","How rough or bumpy does your skin feel?",["Smooth","A little rough","Noticeably bumpy","Very rough or textured"]],
+["kd","How dull or tired does your skin look?",["Radiant","A bit dull","Quite dull","Very dull and uneven"]]];
+var AX=[["Oily","Dry"],["Sensitive","Resistant"],["Pigmented","Even-toned"],["Wrinkle-prone","Firm"]];
+var CODE=[["O","D"],["S","R"],["P","N"],["W","T"]];
+var NICK=["The Storm Chaser","The Sparkler","The Flare Watcher","The Firefly","The Sunseeker","The Glow Getter","The Powerhouse","The Evergreen","The Poet","The Porcelain","The Velvet","The Dewdrop","The Desert Bloom","The Sunbeam","The Oak","The Clear Sky"];
+var AXD=[
+["Oily skin makes more sebum than average, which brings shine and visible pores. It tends to age slowly and loves lightweight, water-based textures.","Dry skin makes less oil, so it loses water faster and can feel tight or flaky. It does best with rich creams and ingredients that hold moisture in."],
+["Sensitive skin has a more reactive barrier. Fragrance, strong acids and harsh scrubs can trigger redness or stinging, so simple formulas and slow introductions win.","Resistant skin has a sturdy barrier and tolerates active ingredients well, so you can use stronger treatments as long as you build up gradually."],
+["Pigmented skin forms dark spots easily after sun, breakouts or irritation. Daily sunscreen and gentle brightening ingredients are your best tools.","Even-toned skin rarely holds on to dark marks, so the focus is simply protecting what you have."],
+["Wrinkle-prone skin shows lines earlier, from genetics, sun or lifestyle. Retinoids, peptides and rigorous sun protection pay off most for you.","Firm skin shows few lines, so prevention matters more than correction: sunscreen, antioxidants and hydration."]];
+var S={i:0,a:[],notes:{},brand:0,city:"",t:null,h:null,u:null,type:null};
+
+function $(id){return document.getElementById(id)}
+function setBrand(i){var b=BRANDS[i],r=document.documentElement;S.brand=i;
+ r.style.setProperty("--bg",b.bg);r.style.setProperty("--ink",b.ink);r.style.setProperty("--accent",b.ac);r.style.setProperty("--on",b.on);
+ r.style.setProperty("--card","color-mix(in srgb, "+b.bg+" 55%, white)");r.style.setProperty("--line","color-mix(in srgb, "+b.ink+" 22%, transparent)");r.style.setProperty("--muted","color-mix(in srgb, "+b.ink+" 70%, transparent)");
+ if(i){r.setAttribute("data-brand",b.n)}else{r.removeAttribute("data-brand");["--bg","--ink","--accent","--on","--card","--line","--muted"].forEach(function(k){r.style.removeProperty(k)})}
+ drawBrands();if(S.type)drawRoutine();else save()}
+function norm(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+var BRAND_NAMES=[];
+function addDatasetBrands(){var have={};BRANDS.forEach(function(b){have[norm(b.n)]=1});
+ (PRODUCTS||[]).map(function(p){return p.brand}).concat(BRAND_NAMES).forEach(function(n){var k=norm(n);if(!k||have[k])return;have[k]=1;var h=0;for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%360;
+  BRANDS.push({n:n,bg:"hsl("+h+" 60% 94%)",ink:"hsl("+h+" 50% 16%)",ac:"hsl("+h+" 55% 36%)",on:"#fff"})})}
+fetch("data/brands.json").then(function(r){return r.ok?r.json():[]}).then(function(a){if(Array.isArray(a)){BRAND_NAMES=a;addDatasetBrands();drawBrands()}}).catch(function(){});
+function drawBrands(){var q=norm($("bq")?$("bq").value:""),items=[];
+ BRANDS.forEach(function(b,i){if(q?norm(b.n).indexOf(q)>-1:i<CUR)items.push(i)});
+ var total=items.length;if(q)items=items.slice(0,40);
+ $("bcount").textContent=q?(total?total+" match"+(total==1?"":"es")+(total>40?" (showing 40)":""):"No brands match “"+$("bq").value.trim()+"”."):total+" brands";
+ $("brands").innerHTML=items.map(function(i){var b=BRANDS[i];return '<button class="brand" aria-pressed="'+(S.brand===i)+'" onclick="setBrand('+i+')"><span class="dot" style="background:'+b.ac+'"></span>'+esc(b.n)+'</button>'}).join("")}
+var SEC={o:["Oil & hydration","We start with how oily or dry your skin is. Think about your bare face on a normal day, a few hours after washing."],s:["Sensitivity","Next, how easily your skin reacts. This decides how gentle your routine needs to be."],p:["Pigmentation","How your skin handles marks, spots and uneven tone."],w:["Lines & firmness","Skin aging comes from genetics, sun and habits."],k:["Your concerns","Last, anything you’d like your routine to target."]};
+var LV=[["Very oily","Oily","Normal to oily","Normal to dry","Dry","Very dry"],["Very sensitive","Sensitive","Mildly sensitive","Mildly resistant","Resistant","Very resistant"],["Heavily pigmented","Pigmented","Mildly pigmented","Mostly even","Even-toned","Very even-toned"],["Deeply lined","Wrinkle-prone","Early lines","Few lines","Firm","Very firm"]];
+var CN={ka:"Breakouts",kr:"Redness",kt:"Rough texture",kd:"Dullness"},CL=["none","mild","moderate","significant"];
+var COMBO="Your T-zone (forehead, nose and chin) leans oily while your cheeks lean drier. Treat the two zones differently: a light gel or niacinamide on the T-zone and a richer cream on your cheeks.";
+function bin(a){return Math.min(5,Math.floor(a/.5))}
+function drawQ(){var q=QS[S.i],g=q[0].charAt(0),first=S.i==0||QS[S.i-1][0].charAt(0)!=g;
+ $("quiz").innerHTML='<div class="bar"><i style="width:'+(S.i/QS.length*100)+'%"></i></div><p class="note">'+SEC[g][0]+' · Question '+(S.i+1)+' of '+QS.length+'</p>'+(first?'<p class="note">'+SEC[g][1]+'</p>':'')+'<h2>'+q[1]+'</h2>'+q[2].map(function(t,k){return '<button class="opt" onclick="pick('+k+')">'+t+'</button>'}).join("")+'<button class="opt other" onclick="openOther()">'+(S.notes[S.i]?'Edit your own answer: “'+esc(S.notes[S.i])+'”':'Other: type your own answer')+'</button><div id="oth" class="oth"></div>'+(S.i?'<button class="ghost" onclick="back()">← Back</button>':'')}
+function back(){S.a.pop();S.i--;drawQ()}
+function openOther(){var q=QS[S.i];
+ $("oth").innerHTML='<label for="oti">Describe your skin in your own words</label><textarea id="oti" rows="3" maxlength="300" placeholder="For example: my T-zone is oily in summer but my whole face gets dry in winter"></textarea>'+
+  '<label for="otc">Which option is closest? (optional)</label><select id="otc"><option value="">None of these, don’t score this question</option>'+q[2].map(function(t,k){return '<option value="'+k+'">'+esc(t)+'</option>'}).join("")+'</select>'+
+  '<p class="note" id="otm"></p><button class="btn" onclick="saveOther()">Save answer</button> <button class="ghost" onclick="drawQ()">Cancel</button>';
+ $("oti").value=S.notes[S.i]||"";$("oti").focus()}
+function saveOther(){var t=$("oti").value.trim();if(!t){$("otm").textContent="Please type your answer first.";$("oti").focus();return}
+ var v=$("otc").value;S.notes[S.i]=t;S.a.push(v===""?null:Number(v));S.i++;if(S.i<QS.length)drawQ();else finish()}
+function pick(k){delete S.notes[S.i];S.a.push(k);S.i++;if(S.i<QS.length)drawQ();else finish()}
+function scoreQuiz(){var AXI={ot:0,oc:0,og:0,s:1,p:2,w:3},sum=[0,0,0,0],n=[0,0,0,0],tz=[0,0],ch=[0,0],cn={};
+ QS.forEach(function(q,i){var k=q[0],v=S.a[i];if(v==null)return;if(k.charAt(0)=="k"){cn[k]=v;return}var a=AXI[k];sum[a]+=v;n[a]++;if(k=="ot"){tz[0]+=v;tz[1]++}if(k=="oc"){ch[0]+=v;ch[1]++}});
+ var t=tz[1]?tz[0]/tz[1]:1.5,c=ch[1]?ch[0]/ch[1]:1.5;S.conc=cn;S.nn=n;S.combo=t<=1.5&&c-t>=1;return sum.map(function(x,i){return n[i]?x/n[i]:1.5})}
+function meter(i,a){var L=AX[i];return '<div class="meter" role="img" aria-label="Scale from '+L[0]+' to '+L[1]+', your position is '+Math.round(a/3*100)+' percent of the way"><span>'+L[0]+'</span><div class="track"><i style="left:'+(a/3*100)+'%"></i></div><span>'+L[1]+'</span></div>'}
+function finish(restore){var avg=scoreQuiz(),side=avg.map(function(a){return a<1.5?0:1});S.type=side;
+ var idx=side[0]*8+side[1]*4+side[2]*2+side[3];S.nick=NICK[idx];
+ $("quiz").classList.add("hidden");
+ var code=side.map(function(s,i){return CODE[i][s]}).join("");
+ if(!restore)S.hist=(S.hist||[]).concat([{d:new Date().toLocaleDateString(),c:code}]).slice(-8);
+ var cc=Object.keys(S.conc).filter(function(k){return S.conc[k]>=1});
+ var tags=side.map(function(sd,i){return '<span>'+(!S.nn[i]?'Not enough answers':i==0&&S.combo?'Combination':LV[i][bin(avg[i])])+'</span>'}).join("")+cc.map(function(k){return '<span>'+CN[k]+': '+CL[S.conc[k]]+'</span>'}).join("");
+ var an=side.map(function(sd,i){var a=avg[i];if(!S.nn[i])return '<h4>Not enough answers</h4>'+meter(i,a)+'<p>You answered this section in your own words without choosing a closest option, so it isn’t scored.</p>';return '<h4>'+(i==0&&S.combo?'Combination skin':LV[i][bin(a)])+'</h4>'+meter(i,a)+'<p>'+(i==0&&S.combo?COMBO:AXD[i][sd])+'</p>'+(Math.abs(a-1.5)<.35?'<p class="note">Borderline: you sit close to the middle of this scale, so it can shift with the season or your products.</p>':'')}).join("")+
+  (cc.length?'<h4>Your concerns</h4><p>'+cc.map(function(k){return CN[k].toLowerCase()+' ('+CL[S.conc[k]]+')'}).join(', ')+'. Your routine targets these where it’s safe for your skin type.</p>'+(S.conc.ka>=3?'<p class="note">Constant breakouts are worth a visit to a dermatologist, since products alone may not be enough.</p>':''):'');
+ var nk=Object.keys(S.notes||{}).filter(function(i){return QS[i]&&S.notes[i]});
+ if(nk.length)an+='<h4>Your own answers</h4><ul>'+nk.map(function(i){return '<li><strong>'+esc(QS[i][1])+'</strong><br>'+esc(S.notes[i])+(S.a[i]==null?' <span class="note">(not scored)</span>':' <span class="note">(scored as: '+esc(QS[i][2][S.a[i]])+')</span>')+'</li>'}).join("")+'</ul><p class="note">Answers without a closest option aren’t scored, so your result relies on your other answers. They’re worth mentioning to a dermatologist.</p>';
+ $("result").classList.remove("hidden");
+ $("result").innerHTML='<div id="pg-type"><div class="card"><p class="note">Your skin type</p><h1>'+code+' · '+S.nick+'</h1><div class="tags">'+tags+'</div><h3>Your analysis</h3>'+an+(S.hist&&S.hist.length>1?'<h3>Your past results</h3><p>'+S.hist.slice(0,-1).map(function(h){return h.d+': '+h.c}).join(', ')+'</p>':'')+'<button class="btn" onclick="restart()">Retake the survey</button></div><h2>Your daily routine</h2><div id="routine-base"></div></div><div id="pg-wx" class="hidden">'+
+ '<div class="card"><h3>Weather</h3>'+
+ '<form id="wx-form" class="wxform" onsubmit="wxSubmit(event)"><input id="wq" class="search" type="search" placeholder="Search for a city…" aria-label="City" autocomplete="off" required><button class="btn" type="submit">Search</button></form>'+
+ '<p id="wx-status" role="status" aria-live="polite">Search for a city to tailor your routine to today’s weather.</p>'+
+ '<div id="wx-card" class="wxbox" hidden aria-live="polite"><div id="wx-icon" aria-hidden="true"></div><p class="wxplace" id="wx-place"></p><div id="wx-temp"></div><p id="wx-cond"></p>'+
+ '<dl class="wxdl"><div><dt>Feels like</dt><dd id="wx-feels"></dd></div><div><dt>Wind</dt><dd id="wx-wind"></dd></div><div><dt>Humidity</dt><dd id="wx-hum"></dd></div><div><dt>UV index (today’s max)</dt><dd id="wx-uv"></dd></div></dl><p class="note" id="wx-meta"></p></div>'+
+ '<p class="note wxlink"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a></p></div><div id="routine"></div></div>';
+ drawRoutine();go(page());wxInit()}
+function page(){return location.hash=="#weather"?"weather":"type"}
+function go(p){if(!$("pg-type"))return;$("tab-type").disabled=$("tab-wx").disabled=false;$("pg-type").classList.toggle("hidden",p!="type");$("pg-wx").classList.toggle("hidden",p!="weather");$("tab-type").setAttribute("aria-current",p=="type");$("tab-wx").setAttribute("aria-current",p=="weather");if(location.hash!="#"+p)location.hash=p;scrollTo(0,0)}
+addEventListener("hashchange",function(){if(S.type)go(page())});
+
+/* ---------- Weather (from weather.html) ---------- */
+var WX_MS=15*60*1000,wxPlace=null,wxTimer=null,wxCtl=null,wxSeq=0,wxLast=0;
+var WX_CODES={0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Depositing rime fog",51:"Light drizzle",53:"Moderate drizzle",55:"Dense drizzle",56:"Light freezing drizzle",57:"Dense freezing drizzle",61:"Slight rain",63:"Moderate rain",65:"Heavy rain",66:"Light freezing rain",67:"Heavy freezing rain",71:"Slight snowfall",73:"Moderate snowfall",75:"Heavy snowfall",77:"Snow grains",80:"Slight rain showers",81:"Moderate rain showers",82:"Violent rain showers",85:"Slight snow showers",86:"Heavy snow showers",95:"Thunderstorm",96:"Thunderstorm with slight hail",99:"Thunderstorm with heavy hail"};
+function wxDescribe(c){return WX_CODES[c]||"Unknown conditions"}
+function wxIs(k){var c=S.wx&&S.wx.code;if(c==null)return false;
+ return k=="rain"?(c>=51&&c<=67)||(c>=80&&c<=82)||c>=95:k=="snow"?(c>=71&&c<=77)||c==85||c==86:k=="fog"?c==45||c==48:false}
+function wxEmoji(c){return c===0||c===1?"☀️":c===2?"⛅":c===3?"☁️":c===45||c===48?"🌫️":c>=51&&c<=57?"🌦️":(c>=61&&c<=67)||(c>=80&&c<=82)?"🌧️":(c>=71&&c<=77)||c===85||c===86?"❄️":c>=95?"⛈️":"🌡️"}
+function wxStatus(msg,err){var e=$("wx-status");if(!e)return;e.textContent=msg;e.classList.toggle("err",!!err)}
+async function wxJSON(url){wxCtl&&wxCtl.abort();wxCtl=new AbortController();var r=await fetch(url,{signal:wxCtl.signal});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+async function wxGeocode(city){var j=await wxJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);return j.results&&j.results[0]?j.results[0]:null}
+async function wxForecast(p){
+ /* current= variables from weather.html, plus humidity and today's max UV, which the skincare routine needs */
+ var j=await wxJSON(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}`+
+  `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m`+
+  `&daily=uv_index_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`);
+ return {cur:j.current,uv:j.daily&&j.daily.uv_index_max?j.daily.uv_index_max[0]:null}}
+function wxWhy(e){
+ if(typeof navigator!=="undefined"&&navigator.onLine===false)return "You appear to be offline.";
+ if(e&&/^HTTP \d+/.test(e.message||""))return "Open-Meteo answered with an error ("+e.message+"). Try again in a minute.";
+ return "The browser couldn’t reach Open-Meteo. This happens when the page is shown in a preview that blocks outside requests (open the file in your own browser or from a local server), or when a blocker or network setting is blocking open-meteo.com."}
+function wxBasis(){var w=S.wx;if(!w)return "";
+ return "Based on: feels like "+Math.round(w.feels)+"°F ("+S.t+"), humidity "+(w.hum==null?"n/a":w.hum+"% ("+S.h+")")+", UV "+(w.uv==null?"n/a":Math.round(w.uv)+" ("+S.u+")")+", "+wxDescribe(w.code).toLowerCase()+"."}
+function wxApply(r){var c=r.cur,code=c.weather_code,feels=c.apparent_temperature,hum=c.relative_humidity_2m,uv=r.uv;
+ S.wx={temp:c.temperature_2m,feels:feels,wind:c.wind_speed_10m,hum:hum,uv:uv,code:code};
+ S.t=feels<50?"cold":feels>85?"hot":"mild";
+ S.h=hum==null?(wxIs("rain")||wxIs("fog")?"humid":"mild"):hum<40?"dry":hum>65?"humid":"mild";
+ S.u=uv==null?(code<=1?"moderate":"low"):uv>=6?"high":uv>=3?"moderate":"low";
+ S.label=[wxPlace.name,wxPlace.admin1,wxPlace.country].filter(Boolean).join(", ");wxLast=Date.now();
+ $("wx-icon").textContent=wxEmoji(code);$("wx-place").textContent=S.label;$("wx-temp").textContent=Math.round(c.temperature_2m)+"°F";$("wx-cond").textContent=wxDescribe(code);
+ $("wx-feels").textContent=Math.round(feels)+"°F";$("wx-wind").textContent=Math.round(c.wind_speed_10m)+" mph";$("wx-hum").textContent=hum==null?"n/a":hum+"%";$("wx-uv").textContent=uv==null?"n/a":String(Math.round(uv));
+ $("wx-meta").textContent="Updated "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+". Refreshes every 15 minutes.";
+ $("wx-card").hidden=false;wxStatus("");if(S.type)drawRoutine()}
+async function wxRefresh(quiet){if(!wxPlace)return;var mine=++wxSeq;if(!quiet)wxStatus("Loading weather…");
+ try{var r=await wxForecast(wxPlace);if(mine!==wxSeq)return;wxApply(r)}
+ catch(e){if(e.name==="AbortError"||mine!==wxSeq)return;wxStatus($("wx-card").hidden?"Couldn’t load the weather. "+wxWhy(e):"Couldn’t refresh just now. Showing the last update; will retry in 15 minutes.",true)}}
+async function wxSearch(city){city=String(city||"").trim();if(!city)return;var mine=++wxSeq;wxStatus("Searching for “"+city+"”…");
+ try{var p=await wxGeocode(city);if(mine!==wxSeq)return;
+  if(!p){wxStatus("No city found for “"+city+"”. Try another spelling.",true);return}
+  wxPlace=p;S.city=city;clearInterval(wxTimer);wxTimer=setInterval(function(){wxRefresh(true)},WX_MS);wxRefresh(false)}
+ catch(e){if(e.name==="AbortError")return;wxStatus("Couldn’t search for that city. "+wxWhy(e),true)}}
+function wxSubmit(e){e.preventDefault();wxSearch($("wq").value)}
+function wxInit(){if(S.city){$("wq").value=S.city;wxSearch(S.city)}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&wxPlace&&S.type&&Date.now()-wxLast>=WX_MS)wxRefresh(true)});
+function restart(){clearInterval(wxTimer);wxPlace=null;S.wx=null;$("tab-type").disabled=$("tab-wx").disabled=true;S.i=0;S.a=[];S.notes={};S.type=null;$("result").classList.add("hidden");$("quiz").classList.remove("hidden");drawQ();scrollTo(0,0)}
+function R(wx){var c=S.conc||{},s=S.type,oily=s[0]==0,sens=s[1]==0,pig=s[2]==0,wr=s[3]==0,B=BRANDS[S.brand],bi=oily?0:1;
+ function bp(k){var v=B[k];if(!v)return "";v=Array.isArray(v)?v[bi]:v;return '<small class="pick">'+B.n+' pick: '+v+'</small>'}
+ var cold=wx&&S.t=="cold",hot=wx&&S.t=="hot",hum=wx&&S.h=="humid",dry=wx&&S.h=="dry",uv=wx?S.u:"moderate";
+ function rc(p){return '<small class="rec">Buy: <strong>'+p[0]+'</strong>, '+p[1]+'</small>'}
+ var P={az:["The Ordinary Azelaic Acid Suspension 10%","evens skin tone and calms breakouts and redness"],bha:["Paula’s Choice Skin Perfecting 2% BHA Liquid Exfoliant","salicylic acid that clears out pores"],so:["Beauty of Joseon Calming Serum: Green tea + Panthenol","soothes redness without harsh actives"],la:["The Ordinary Lactic Acid 5% + HA 2%","gentle exfoliation for rough, bumpy texture"],re:["CeraVe Resurfacing Retinol Serum","beginner-friendly retinol with niacinamide and ceramides"],pe:["The Ordinary Multi-Peptide + HA Serum","helps firm skin without the irritation of retinol"],ba:["La Roche-Posay Cicaplast Baume B5","repairs and soothes the skin barrier"]};
+ var rC=sens?(oily?["La Roche-Posay Toleriane Purifying Foaming Cleanser","a fragrance-free gel for sensitive, oily skin"]:["Vanicream Gentle Facial Cleanser","fragrance-free and soap-free for sensitive skin"]):S.combo?["Cetaphil Gentle Skin Cleanser","gentle enough for both your oily and dry zones"]:oily&&!cold?(c.ka>=2?["Neutrogena Oil-Free Acne Wash","contains salicylic acid to help with breakouts"]:["CeraVe Foaming Facial Cleanser","removes oil without stripping, with ceramides"]):["CeraVe Hydrating Facial Cleanser","creamy and ceramide-rich for dry or cold-weather skin"];
+ var rA=(pig||(c.kd>=2&&!sens))?(sens?["The Ordinary Ascorbyl Glucoside Solution 12%","a gentler form of vitamin C for sensitive skin"]:["La Roche-Posay Pure Vitamin C10 Serum","10% vitamin C to brighten dark spots and dullness"]):oily?["The Ordinary Niacinamide 10% + Zinc 1%","helps control oil and the look of pores"]:["The Ordinary Hyaluronic Acid 2% + B5","lightweight, fragrance-free hydration"];
+ var rM=(S.combo&&!cold&&!dry)?["Neutrogena Hydro Boost Water Gel on your T-zone and CeraVe Moisturizing Cream on your cheeks","a light gel and a rich cream, one for each zone"]:((hot||hum)&&!cold)?(sens?["La Roche-Posay Toleriane Double Repair Face Moisturizer","lightweight, fragrance-free and barrier-repairing"]:["Neutrogena Hydro Boost Water Gel","an oil-free gel that hydrates without heaviness"]):(cold||dry||!oily)?(sens?["Vanicream Moisturizing Cream","free of fragrance, dyes and common irritants"]:["CeraVe Moisturizing Cream","ceramides and hyaluronic acid for dry or cold-weather skin"]):["CeraVe PM Facial Moisturizing Lotion","light, non-comedogenic, with niacinamide and ceramides"];
+ var rS=sens?["EltaMD UV Physical Broad-Spectrum SPF 41","a mineral zinc oxide formula, gentle on sensitive skin"]:uv=="high"?["La Roche-Posay Anthelios UVMune 400 Invisible Fluid SPF 50","SPF 50 with a light, invisible finish for high-UV days"]:(oily||c.ka>=2||hot||hum)?["EltaMD UV Clear Broad-Spectrum SPF 46","oil-free and lightweight, good for breakout-prone skin"]:["CeraVe AM Facial Moisturizing Lotion SPF 30","moisturizer and sunscreen in one for drier skin"];
+ var rT=c.ka>=2?(sens||!oily?P.az:P.bha):c.kr>=2&&sens?P.so:c.kt>=2&&!sens?P.la:wr&&!sens?P.re:wr?P.pe:pig?P.az:oily&&!sens?P.bha:P.ba;
+ var cl=oily&&!cold?"a gel or foaming cleanser":"a gentle cream or milk cleanser";
+ var cleanse='<li>Cleanse with '+cl+(sens?', fragrance-free':'')+(cold?' and lukewarm water':'')+'.'+rc(rC)+bp("c")+'</li>';
+ var amT=(c.kd>=2&&!pig&&!sens?"Vitamin C serum for dullness":null)||(pig?"Vitamin C serum"+(sens?" (start with a gentle form, every other day)":""):oily?"Niacinamide serum for oil and pores":"Hyaluronic acid serum on damp skin");
+ var mw=(S.combo&&!cold&&!dry?"a light gel on your T-zone and a richer cream on your cheeks":null)||((hot||hum)&&!cold?"a light gel moisturizer":(cold||dry||!oily)?"a richer cream with ceramides":"a lightweight lotion");
+ var moist='<li>Moisturize with '+mw+'.'+rc(rM)+bp("m")+'</li>';
+ var spf=uv=="high"?"SPF 50, reapply every 2 hours outdoors":"SPF 30 or higher, reapply if outdoors";
+ var sun='<li>Finish with broad-spectrum sunscreen: '+spf+(oily||hot?' (pick a matte or gel finish)':'')+'.'+rc(rS)+bp("s")+'</li>';
+ var am='<ol><li>'+amT+'.</li>'; am='<ol>'+cleanse+'<li>'+amT+'.'+rc(rA)+'</li>'+moist+sun+'</ol>';
+ var tr=(c.ka>=2?(sens||!oily?"Azelaic acid, gentle and good for breakouts and redness":"Salicylic acid (BHA), 2 to 3 nights a week, for breakouts"):c.kr>=2&&sens?"Azelaic acid or a soothing centella serum for redness":c.kt>=2&&!sens?"Lactic or glycolic acid, once or twice a week, for rough texture":null)||(wr&&!sens?"Retinoid, 2 nights a week to start, then build up":wr?"Peptide serum or bakuchiol, a gentler alternative to retinol":pig?"Azelaic acid for spots and tone":oily&&!sens?"Salicylic acid (BHA), 2 to 3 nights a week":"Ceramide or barrier-repair serum");
+ var pm='<ol>'+cleanse+'<li>'+tr+'.'+rc(rT)+'<small>Never layer new actives on the same night at first.</small></li>'+moist+'</ol>';
+ var w=[];
+ if(cold)w.push("Cold: switch to a richer moisturizer, add a lip balm, and skip foaming cleansers that strip the barrier.");
+ if(hot)w.push("Hot: use lighter textures, rinse sweat off promptly, and carry a mist or blotting paper.");
+ if(dry)w.push("Dry air: apply serums to damp skin, seal with cream, and consider a humidifier.");
+ if(hum)w.push("Humid: skip heavy oils and balms; a gel moisturizer is plenty.");
+ if(uv=="high")w.push("High UV: wear SPF 50, add sunglasses or a hat, and prioritize your antioxidant serum this morning.");
+ if(uv=="low")w.push("Low UV: SPF still matters, since UVA passes through clouds and windows.");
+ if(wx&&S.wx){if(S.wx.wind>=15)w.push("Windy: add a barrier cream or balm to protect against windburn.");if(wxIs("rain"))w.push("Wet weather: choose a water-resistant sunscreen and reapply after getting wet.");if(wxIs("snow"))w.push("Snow reflects UV, so wear SPF even when it’s overcast, and seal in moisture with a richer cream or balm.");if(wxIs("fog"))w.push("Foggy and damp: skip heavy balms and keep layers light.")}
+ if(!w.length)w.push("Mild conditions: your base routine works as written.");
+ return (wx?'<div class="card"><h3>Your routine for today in '+esc(S.label||S.city)+'</h3><p class="note">'+wxBasis()+'</p><ul>'+w.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul></div>':'')+
+ '<div class="cols"><div class="card"><h3>Morning</h3>'+am+'</div><div class="card"><h3>Evening</h3>'+pm+'</div></div>'+
+ '<p class="note">General skincare guidance, not medical advice. Patch-test new products, and see a dermatologist for persistent acne, rashes or changing moles. Brand colors are approximations. “Buy” picks are suggestions based on ingredients and your skin type, not sponsored. Formulas change, so check the ingredient list for fragrance and other irritants, especially if your skin is sensitive.</p>'}
+function drawRoutine(){$("routine-base").innerHTML=R(false);$("routine").innerHTML=(S.wx?"":'<div class="card"><p>Search for a city above and this page will tailor your routine to today’s weather. Until then, here is your everyday routine.</p></div>')+R(!!S.wx);drawProducts();save()}
+var PRODUCTS=null;
+var HF_URL="https://huggingface.co/datasets/thebeautyapi/beautyproducts/resolve/main/beauty_data.jsonl",MAX_PRODUCTS=300;
+function ingList(p){var o=[].concat(p.ingredients||[]);(p.ingredient_sections||[]).forEach(function(s){o=o.concat(s.ingredients||[])});(p.components||[]).forEach(function(c){o=o.concat(c.ingredients||[]);(c.ingredient_sections||[]).forEach(function(s){o=o.concat(s.ingredients||[])})});return o}
+function topScore(v){var m=null;v.forEach(function(x){if(x==null)return;(String(x).match(/\d+(?:\.\d+)?/g)||[]).forEach(function(n){n=parseFloat(n);if(m===null||n>m)m=n})});return m}
+function compact(p){var g=ingList(p);return {id:p.id,brand:p.brand,name:p.name,category:p.category,subcategory:p.subcategory||null,size:p.size||null,benefits:(p.benefits||"").slice(0,160)||null,fragrance:p.contains_fragrance==null?null:p.contains_fragrance,drying_alcohol:p.contains_drying_alcohol==null?null:p.contains_drying_alcohol,sulfates:p.contains_sulfates==null?null:p.contains_sulfates,parabens:p.contains_parabens==null?null:p.contains_parabens,silicones:p.contains_silicones==null?null:p.contains_silicones,irritancy:topScore(g.map(function(i){return i.irritancy})),comedogenicity:topScore(g.map(function(i){return i.comedogenicity})),ingredients:g.map(function(i){return i.label_name}).filter(Boolean).slice(0,8),image:p.image_name||null}}
+function setProducts(j){PRODUCTS=j;addDatasetBrands();drawBrands();if(S.type)drawRoutine()}
+async function streamHF(){var out=[];
+ try{var ctl=new AbortController(),r=await fetch(HF_URL,{signal:ctl.signal});if(!r.ok||!r.body)return;
+  var rd=r.body.getReader(),dec=new TextDecoder(),buf="";
+  while(true){var x=await rd.read();if(x.done)break;buf+=dec.decode(x.value,{stream:true});var lines=buf.split("\n");buf=lines.pop();
+   for(var i=0;i<lines.length;i++){if(!lines[i].trim())continue;var p;try{p=JSON.parse(lines[i])}catch(e){continue}
+    if((p.category=="skincare"||p.category=="suncare")&&p.brand&&p.name)out.push(compact(p));
+    if(out.length>=MAX_PRODUCTS){ctl.abort();setProducts(out);return}}}
+  setProducts(out)}catch(e){if(out.length)setProducts(out)}}
+fetch("data/products.json").then(function(r){return r.ok?r.json():Promise.reject()}).then(setProducts).catch(streamHF);
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function drawProducts(){
+ if(!PRODUCTS||!PRODUCTS.length||!S.type)return;
+ var s=S.type,oily=s[0]==0,dry=s[0]==1,sens=s[1]==0,bn=norm(BRANDS[S.brand].n);
+ var list=PRODUCTS.filter(function(p){
+  if(sens&&p.fragrance!==false)return false;
+  if(dry&&(p.drying_alcohol===true||p.sulfates===true))return false;
+  if(oily&&p.comedogenicity!=null&&p.comedogenicity>2)return false;
+  return true});
+ if(S.brand){var b=list.filter(function(p){return norm(p.brand)==bn});if(b.length)list=b}
+ var rows=list.slice(0,6).map(function(p){return '<li><strong>'+esc(p.brand)+'</strong> '+esc(p.name)+'<small>'+esc(p.subcategory||p.category)+(p.size?' · '+esc(p.size):'')+(p.ingredients&&p.ingredients.length?' · '+esc(p.ingredients.slice(0,3).join(", ")):'')+'</small></li>'}).join("");
+ $("routine-base").insertAdjacentHTML("beforeend",'<div class="card"><h3>Products that fit your skin type</h3>'+(rows?'<ul>'+rows+'</ul>':'<p class="note">No products in the sample match all your filters.</p>')+'<p class="note">Filtered from the Beauty API sample dataset on Hugging Face (CC BY-NC 4.0, non-commercial). Missing data is treated as unknown, not safe.</p></div>')}
+var KEY="climatize:profile";
+function msg(t){$("acct").textContent=t}
+function save(){if(!S.ready)return;
+ try{localStorage.setItem(KEY,JSON.stringify({a:S.a.length==QS.length?S.a:[],n:S.notes||{},brand:S.brand<CUR?S.brand:0,city:S.city,t:S.t||null,h:S.h||null,u:S.u||null,hist:S.hist||[]}));msg("Saved on this device.")}catch(e){msg("Couldn’t save in this browser.")}}
+function init(){
+ var d=null;try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+ if(d){S.hist=d.hist||[];if(d.city)S.city=String(d.city);setBrand(Number(d.brand)||0);
+  if(d.a&&d.a.length==QS.length){S.a=d.a;S.notes=d.n||{};finish(true);msg("Welcome back. Your saved results are loaded.");S.ready=true;return}}
+ $("quiz").classList.remove("hidden");drawQ();msg("Your results save on this device automatically.");S.ready=true}
+
+drawBrands();init();
+</script>
+<div id="lg" hidden role="dialog" aria-modal="true" aria-labelledby="lg-title">
+ <div class="lg-card">
+  <button type="button" class="lg-x" id="lg-close" aria-label="Close">×</button>
+  <section id="lg-in" hidden>
+   <h2>You’re signed in</h2>
+   <p class="lg-sub" id="lg-who"></p>
+   <button type="button" class="lg-go" id="lg-done">Continue</button>
+   <button type="button" class="lg-ghost" id="lg-out">Sign out</button>
+  </section>
+  <section id="lg-auth">
+   <div class="lg-seg" role="group" aria-label="Choose log in or sign up">
+    <button type="button" id="lg-tab-login" aria-pressed="true">Log in</button>
+    <button type="button" id="lg-tab-signup" aria-pressed="false">Sign up</button>
+   </div>
+   <h2 id="lg-title">Welcome back</h2>
+   <p class="lg-sub" id="lg-sub">Log in to see your skin profile and routines.</p>
+   <div id="lg-cfg" class="lg-alert" hidden>Sign-in isn’t switched on yet. Add your Firebase project’s settings at the top of the login script in <code>index.html</code> (search for <code>FIREBASE_CONFIG</code>).</div>
+   <div id="lg-error" class="lg-alert err" role="alert" hidden></div>
+   <div id="lg-ok" class="lg-alert ok" role="status" hidden></div>
+   <button type="button" class="lg-g" id="lg-google">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+    Continue with Google
+   </button>
+   <div class="lg-or"><span>or use your email</span></div>
+   <form id="lg-form" novalidate>
+    <div class="lg-field" id="lg-f-name" hidden>
+     <label for="lg-name">Name <span style="color:var(--muted)">(optional)</span></label>
+     <div class="lg-inp"><input id="lg-name" type="text" autocomplete="name" maxlength="80"></div>
+    </div>
+    <div class="lg-field">
+     <label for="lg-email">Email</label>
+     <div class="lg-inp"><input id="lg-email" type="email" autocomplete="email" inputmode="email" aria-describedby="lg-e-email"></div>
+     <p class="lg-err" id="lg-e-email"></p>
+    </div>
+    <div class="lg-field">
+     <label for="lg-password">Password</label>
+     <div class="lg-inp pw">
+      <input id="lg-password" type="password" autocomplete="current-password" aria-describedby="lg-e-password">
+      <button type="button" class="lg-pwt" id="lg-pwt" aria-pressed="false" aria-label="Show password">Show</button>
+     </div>
+     <p class="lg-err" id="lg-e-password"></p>
+    </div>
+    <div class="lg-field" id="lg-f-confirm" hidden>
+     <label for="lg-confirm">Confirm password</label>
+     <div class="lg-inp"><input id="lg-confirm" type="password" autocomplete="new-password" aria-describedby="lg-e-confirm"></div>
+     <p class="lg-err" id="lg-e-confirm"></p>
+    </div>
+    <div class="lg-forgot" id="lg-forgot-row"><a href="#" id="lg-forgot">Forgot password?</a></div>
+    <button type="submit" class="lg-go" id="lg-submit">Log in</button>
+   </form>
+   <p class="lg-sw">
+    <span id="lg-sw-login">Don’t have an account? <a href="#" data-lg-mode="signup">Sign up</a></span>
+    <span id="lg-sw-signup" hidden>Already have an account? <a href="#" data-lg-mode="login">Log in</a></span>
+   </p>
+  </section>
+ </div>
+</div>
+<script>
+/* Log in / sign up panel. Opens from the Log in button; no separate page. */
+(function () {
+/* ---- Firebase settings: paste yours here (Firebase console -> Project settings -> Your apps -> Web app). ---- */
+const FIREBASE_CONFIG = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_APP_ID"
+};
+const isConfigured = !/^YOUR_/.test(String(FIREBASE_CONFIG.apiKey));
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function validate(mode, v) {
+  const e = {}, email = String(v.email || "").trim(), pw = String(v.password || "");
+  if (!email) e.email = "Enter your email address.";
+  else if (!EMAIL_RE.test(email)) e.email = "That doesn’t look like a valid email address.";
+  if (!pw) e.password = "Enter your password.";
+  else if (mode === "signup") {
+    if (pw.length < 8) e.password = "Use at least 8 characters.";
+    else if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) e.password = "Include at least one letter and one number.";
+  }
+  if (mode === "signup") {
+    if (!v.confirm) e.confirm = "Confirm your password.";
+    else if (v.confirm !== pw) e.confirm = "Passwords don’t match.";
+  }
+  return e;
+}
+function friendlyError(code) {
+  switch (code) {
+    case "auth/invalid-credential": case "auth/wrong-password": case "auth/user-not-found": return "Incorrect email or password.";
+    case "auth/invalid-email": return "That doesn’t look like a valid email address.";
+    case "auth/email-already-in-use": return "An account with this email already exists. Try logging in instead.";
+    case "auth/weak-password": return "Choose a stronger password (at least 8 characters with a letter and a number).";
+    case "auth/too-many-requests": return "Too many attempts. Wait a few minutes and try again, or reset your password.";
+    case "auth/network-request-failed": return "Network problem. Check your connection and try again.";
+    case "auth/popup-closed-by-user": case "auth/cancelled-popup-request": return null;
+    case "auth/account-exists-with-different-credential": return "This email is already registered with a different sign-in method.";
+    case "auth/user-disabled": return "This account has been disabled.";
+    case "auth/operation-not-allowed": return "This sign-in method isn’t enabled yet. Turn it on in the Firebase console under Authentication, Sign-in method.";
+    case "auth/unauthorized-domain": return "This website’s domain isn’t authorized. Add it in the Firebase console under Authentication, Settings, Authorized domains.";
+    case "auth/invalid-api-key": case "auth/configuration-not-found": return "Firebase isn’t set up correctly yet. Check FIREBASE_CONFIG in index.html.";
+    default: return "Something went wrong. Please try again.";
+  }
+}
+
+const $ = (id) => document.getElementById("lg-" + id);
+const panel = document.getElementById("lg");
+const FIELDS = ["email", "password", "confirm"];
+let mode = "login", busy = false, fb = null, opener = null;
+
+function setMode(m) {
+  mode = m; const su = m === "signup";
+  $("title").textContent = su ? "Create your account" : "Welcome back";
+  $("sub").textContent = su ? "Save your skin profile and get routines that fit you." : "Log in to see your skin profile and routines.";
+  $("submit").textContent = su ? "Create account" : "Log in";
+  $("f-name").hidden = !su; $("f-confirm").hidden = !su; $("forgot-row").hidden = su;
+  $("sw-login").hidden = su; $("sw-signup").hidden = !su;
+  $("password").autocomplete = su ? "new-password" : "current-password";
+  $("tab-login").setAttribute("aria-pressed", String(!su));
+  $("tab-signup").setAttribute("aria-pressed", String(su));
+  clearAll();
+}
+function fieldError(n, msg) { $("e-" + n).textContent = msg || ""; $(n).setAttribute("aria-invalid", msg ? "true" : "false"); }
+function banner(id, msg) { const el = $(id); el.textContent = msg || ""; el.hidden = !msg; }
+function clearAll() { FIELDS.forEach((f) => fieldError(f, "")); banner("error", ""); banner("ok", ""); }
+const values = () => ({ email: $("email").value, password: $("password").value, confirm: $("confirm").value });
+function setBusy(b) { busy = b; $("submit").disabled = $("google").disabled = b; }
+function showAuthError(e) { const m = friendlyError(e && e.code); if (m) banner("error", m); }
+function ready() {
+  if (fb) return true;
+  banner("error", isConfigured ? "Sign-in is still loading. Please try again in a moment."
+    : "Sign-in isn’t switched on yet. Add your Firebase project’s settings (FIREBASE_CONFIG) in index.html.");
+  return false;
+}
+
+function openPanel(m) {
+  opener = document.activeElement; setMode(m || "login");
+  panel.hidden = false; document.body.style.overflow = "hidden";
+  const t = !$("in").hidden ? $("done") : $("email"); setTimeout(() => t.focus(), 0);
+}
+function closePanel() {
+  panel.hidden = true; document.body.style.overflow = "";
+  if (opener && opener.focus) opener.focus();
+}
+
+/* header button: Log in, or the signed-in name plus Sign out */
+function drawSlot(user) {
+  const slot = document.getElementById("auth-slot"); if (!slot) return;
+  slot.textContent = "";
+  if (user) {
+    const w = document.createElement("span"); w.className = "who"; w.textContent = user.displayName || user.email || "Signed in";
+    const o = document.createElement("button"); o.type = "button"; o.className = "signout"; o.textContent = "Sign out";
+    o.addEventListener("click", async () => { try { await fb.out(); } catch (e) {} });
+    slot.append(w, o);
+  } else {
+    const b = document.createElement("button"); b.type = "button"; b.id = "lg-open"; b.className = "authlink"; b.textContent = "Log in";
+    b.style.cssText = "background:var(--accent);color:var(--on);border-color:var(--accent)";
+    b.addEventListener("click", () => openPanel("login"));
+    slot.appendChild(b);
+  }
+}
+const first = document.getElementById("lg-open");
+if (first) first.addEventListener("click", () => openPanel("login"));
+
+async function loadFirebase() {
+  const V = "10.14.1";
+  const [{ initializeApp }, A] = await Promise.all([
+    import("https://www.gstatic.com/firebasejs/" + V + "/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/" + V + "/firebase-auth.js"),
+  ]);
+  const auth = A.getAuth(initializeApp(FIREBASE_CONFIG));
+  return {
+    watch: (cb) => A.onAuthStateChanged(auth, cb),
+    logIn: (e, p) => A.signInWithEmailAndPassword(auth, e, p),
+    signUp: async (e, p, name) => { const c = await A.createUserWithEmailAndPassword(auth, e, p); if (name) await A.updateProfile(c.user, { displayName: name }); return c; },
+    google: async () => { const pr = new A.GoogleAuthProvider(); try { return await A.signInWithPopup(auth, pr); } catch (err) { if (err && err.code === "auth/popup-blocked") return A.signInWithRedirect(auth, pr); throw err; } },
+    reset: (e) => A.sendPasswordResetEmail(auth, e),
+    out: () => A.signOut(auth),
+  };
+}
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault(); if (busy) return; clearAll();
+  const v = values(), errors = validate(mode, v);
+  FIELDS.forEach((f) => errors[f] && fieldError(f, errors[f]));
+  const f1 = FIELDS.find((f) => errors[f]);
+  if (f1) { $(f1).focus(); return; }
+  if (!ready()) return;
+  setBusy(true);
+  try {
+    if (mode === "signup") await fb.signUp(v.email.trim(), v.password, $("name").value.trim());
+    else await fb.logIn(v.email.trim(), v.password);
+    setBusy(false); closePanel();
+  } catch (err) { showAuthError(err); setBusy(false); }
+});
+$("google").addEventListener("click", async () => {
+  if (busy) return; clearAll(); if (!ready()) return; setBusy(true);
+  try { await fb.google(); setBusy(false); closePanel(); } catch (err) { showAuthError(err); setBusy(false); }
+});
+$("forgot").addEventListener("click", async (e) => {
+  e.preventDefault(); clearAll();
+  const email = $("email").value.trim(), errors = validate("login", { email, password: "x" });
+  if (errors.email) { fieldError("email", email ? errors.email : "Enter your email above, then choose Forgot password."); $("email").focus(); return; }
+  if (!ready()) return;
+  const sent = () => banner("ok", "If an account exists for " + email + ", we’ve sent a link to reset your password.");
+  try { await fb.reset(email); sent(); } catch (err) { if (err && err.code === "auth/user-not-found") sent(); else showAuthError(err); }
+});
+FIELDS.forEach((f) => {
+  $(f).addEventListener("blur", () => { if (!$(f).value && f !== "email") return; fieldError(f, validate(mode, values())[f] || ""); });
+  $(f).addEventListener("input", () => fieldError(f, ""));
+});
+$("pwt").addEventListener("click", () => {
+  const show = $("password").type === "password";
+  $("password").type = $("confirm").type = show ? "text" : "password";
+  $("pwt").textContent = show ? "Hide" : "Show";
+  $("pwt").setAttribute("aria-pressed", String(show));
+  $("pwt").setAttribute("aria-label", show ? "Hide password" : "Show password");
+});
+$("tab-login").addEventListener("click", () => setMode("login"));
+$("tab-signup").addEventListener("click", () => setMode("signup"));
+panel.querySelectorAll("[data-lg-mode]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); setMode(a.dataset.lgMode); }));
+$("close").addEventListener("click", closePanel);
+$("done").addEventListener("click", closePanel);
+$("out").addEventListener("click", async () => { try { await fb.out(); } catch (e) {} });
+panel.addEventListener("mousedown", (e) => { if (e.target === panel) closePanel(); });
+document.addEventListener("keydown", (e) => {
+  if (panel.hidden) return;
+  if (e.key === "Escape") { closePanel(); return; }
+  if (e.key === "Tab") {
+    const f = [...panel.querySelectorAll("button,a[href],input")].filter((x) => !x.disabled && x.offsetParent !== null);
+    if (!f.length) return;
+    const a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  }
+});
+
+setMode("login");
+if (!isConfigured) $("cfg").hidden = false;
+else loadFirebase().then((api) => {
+  fb = api;
+  fb.watch((user) => {
+    drawSlot(user);
+    $("auth").hidden = !!user; $("in").hidden = !user;
+    if (user) $("who").textContent = "Signed in as " + (user.displayName || user.email || "your account") + ".";
+  });
+}).catch(() => banner("error", "Couldn’t load sign-in. Check your connection and refresh the page."));
+})();
+</script>
+</body>
+</html>
